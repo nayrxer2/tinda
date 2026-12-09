@@ -37,7 +37,9 @@ export default async function SectionPage({
 
   return (
     <AppShell>
-      <h1 className="app-page-title">{page.title}</h1>
+      <h1 className="mt-[26px] mb-0 text-[clamp(24px,3vw,30px)] font-semibold tracking-[-1px]">
+        {page.title}
+      </h1>
     </AppShell>
   );
 }

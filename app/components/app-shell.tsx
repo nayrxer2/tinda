@@ -21,6 +21,7 @@ const destinations: Destination[] = [
 
 function DestinationIcon({ name }: { name: Destination["icon"] }) {
   const common = {
+    className: "h-5 w-5 shrink-0 md:h-[19px] md:w-[19px]",
     fill: "none",
     stroke: "currentColor",
     strokeLinecap: "round" as const,
@@ -72,9 +73,16 @@ function DestinationIcon({ name }: { name: Destination["icon"] }) {
 
 function Brand() {
   return (
-    <Link className="app-brand" href="/dashboard" aria-label="Tinda dashboard">
-      <span className="app-brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" fill="none">
+    <Link
+      className="inline-flex items-center gap-2 text-[21px] font-[650] tracking-[-1px] text-[var(--ink)] no-underline md:mx-2"
+      href="/dashboard"
+      aria-label="Tinda dashboard"
+    >
+      <span
+        className="grid size-8 place-items-center rounded-[11px] border border-[#dce5d5] text-[var(--olive)]"
+        aria-hidden="true"
+      >
+        <svg className="size-6" viewBox="0 0 32 32" fill="none">
           <path
             d="M7 14.5h18l-1.6 12H8.6L7 14.5Z"
             stroke="currentColor"
@@ -102,20 +110,26 @@ function Navigation() {
   const pathname = usePathname();
 
   return (
-    <nav className="app-nav" aria-label="Main navigation">
-      <ul className="app-nav-list">
+    <nav aria-label="Main navigation">
+      <ul className="m-0 grid list-none grid-cols-5 items-center gap-0.5 p-0 md:flex md:w-full md:flex-col md:gap-[5px]">
         {destinations.map((destination) => {
           const isActive = pathname === destination.href;
           const className = [
-            "app-nav-item",
-            isActive ? "is-active" : "",
-            destination.emphasized ? "is-emphasized" : "",
+            "box-border flex min-h-[52px] w-full flex-col items-center justify-center gap-1 rounded-[10px] px-0.5 py-1 text-center text-[9px] leading-[1.1] text-[#7a8377] no-underline hover:bg-[#f4f6f0] md:min-h-[46px] md:flex-row md:justify-start md:gap-3 md:rounded-[9px] md:px-3 md:py-0 md:text-left md:text-[13px]",
+            isActive ? "bg-[#edf2e8] font-bold text-[var(--olive)]" : "font-medium",
+            destination.emphasized
+              ? "border border-[#e0e8da] bg-[#edf2e8] font-[650] text-[#58744d]"
+              : "",
+            isActive && destination.emphasized
+              ? "border-[var(--pale-sage)] bg-[#e4ecdd] font-bold text-[#4f7045]"
+              : "",
+            "max-[360px]:text-[8px]",
           ]
             .filter(Boolean)
             .join(" ");
 
           return (
-            <li className="app-nav-list-item" key={destination.label}>
+            <li className="w-full min-w-0" key={destination.label}>
               <Link
                 className={className}
                 href={destination.href}
@@ -136,37 +150,53 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [showFirstRunNotice, setShowFirstRunNotice] = useState(true);
 
   return (
-    <div className="app-shell">
-      <aside className="app-sidebar">
+    <div className="min-h-svh bg-[var(--cream)] md:grid md:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-svh md:flex-col md:gap-[38px] md:border-r md:border-[var(--line)] md:bg-white md:px-[18px] md:py-[26px]">
         <Brand />
         <Navigation />
       </aside>
 
-      <div className="app-main">
-        <header className="app-header">
-          <div className="mobile-app-brand">
+      <div className="min-h-svh min-w-0 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">
+        <header className="flex min-h-[68px] items-center justify-between gap-4 border-b border-[var(--line)] bg-white px-5 py-[10px] md:min-h-[72px] md:justify-end md:px-8 md:py-3">
+          <div className="md:hidden">
             <Brand />
           </div>
-          <span className="demo-chip">
-            <span className="demo-chip-dot" aria-hidden="true" />
+          <span className="inline-flex min-h-8 items-center gap-[7px] whitespace-nowrap rounded-full border border-[#e3e9de] bg-[#f7f8f5] px-[11px] text-[11px] font-semibold text-[#596752]">
+            <span
+              className="size-[7px] shrink-0 rounded-full bg-[var(--olive)]"
+              aria-hidden="true"
+            />
             Demo data
           </span>
         </header>
 
-        <main className="dashboard-content">
+        <main className="mx-auto w-full max-w-[1120px] px-5 py-5 max-[360px]:px-[14px] md:px-8 md:py-7">
           {showFirstRunNotice && (
-            <div className="first-run-notice" role="status">
-              <span className="notice-icon" aria-hidden="true">
+            <div
+              className="mb-3 flex min-h-[50px] items-center gap-[11px] rounded-[11px] border border-[#dce6d5] bg-[#edf2e8] px-3 py-[9px] text-[#465642]"
+              role="status"
+            >
+              <span
+                className="grid size-[19px] shrink-0 place-items-center rounded-full border border-[#98ad8b] text-[12px] font-bold text-[#58744d]"
+                aria-hidden="true"
+              >
                 i
               </span>
-              <p>Demo data. Resets on refresh. Nothing is saved.</p>
+              <p className="m-0 flex-1 text-[12px] leading-[1.5]">
+                Demo data. Resets on refresh. Nothing is saved.
+              </p>
               <button
                 type="button"
-                className="notice-dismiss"
+                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-[#657260] hover:bg-[rgb(104_142_90_/_10%)]"
                 aria-label="Dismiss demo data notice"
                 onClick={() => setShowFirstRunNotice(false)}
               >
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <svg
+                  className="size-[17px]"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  aria-hidden="true"
+                >
                   <path
                     d="m5 5 10 10M15 5 5 15"
                     stroke="currentColor"
@@ -178,8 +208,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           )}
 
-          <div className="dashboard-banner">
-            <span className="dashboard-banner-dot" aria-hidden="true" />
+          <div className="flex min-h-[42px] items-center gap-[9px] rounded-[10px] border border-[var(--line)] bg-white px-3 py-2 text-[11px] leading-[1.5] text-[var(--muted)]">
+            <span
+              className="size-[7px] shrink-0 rounded-full bg-[var(--olive)]"
+              aria-hidden="true"
+            />
             Demo data. Resets on refresh. Nothing is saved.
           </div>
 
@@ -187,7 +220,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <div className="mobile-app-nav">
+      <div className="fixed inset-x-0 bottom-0 z-[5] border-t border-[var(--line)] bg-white/[0.96] px-[5px] pt-[5px] pb-[calc(5px+env(safe-area-inset-bottom))] backdrop-blur-[12px] md:hidden">
         <Navigation />
       </div>
     </div>
