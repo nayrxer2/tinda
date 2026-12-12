@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { getCurrentCheckout } from "@/features/store-manager/domain/operations";
+import type { ApplicationState } from "@/features/store-manager/domain/types";
+import { StoreProvider, useStore } from "@/features/store-manager/state/provider";
 
 type Destination = {
   label: string;
@@ -108,12 +111,16 @@ function Brand() {
 
 function Navigation() {
   const pathname = usePathname();
+  const { state } = useStore();
+  const cartCount = getCurrentCheckout(state)?.lines.length ?? 0;
 
   return (
     <nav aria-label="Main navigation">
       <ul className="m-0 grid list-none grid-cols-5 items-center gap-0.5 p-0 md:flex md:w-full md:flex-col md:gap-[5px]">
         {destinations.map((destination) => {
-          const isActive = pathname === destination.href;
+          const isActive =
+            pathname === destination.href ||
+            pathname.startsWith(`${destination.href}/`);
           const className = [
             "box-border flex min-h-[52px] w-full flex-col items-center justify-center gap-1 rounded-[10px] px-0.5 py-1 text-center text-[9px] leading-[1.1] text-[#7a8377] no-underline hover:bg-[#f4f6f0] md:min-h-[46px] md:flex-row md:justify-start md:gap-3 md:rounded-[9px] md:px-3 md:py-0 md:text-left md:text-[13px]",
             isActive ? "bg-[#edf2e8] font-bold text-[var(--olive)]" : "font-medium",
@@ -137,6 +144,14 @@ function Navigation() {
               >
                 <DestinationIcon name={destination.icon} />
                 <span>{destination.label}</span>
+                {destination.href === "/sell" && cartCount > 0 && (
+                  <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-[#688e5a] px-1 text-[10px] font-semibold text-white md:ml-auto">
+                    <span className="sr-only">
+                      {cartCount} {cartCount === 1 ? "item" : "items"} in cart
+                    </span>
+                    <span aria-hidden="true">{cartCount}</span>
+                  </span>
+                )}
               </Link>
             </li>
           );
@@ -146,21 +161,51 @@ function Navigation() {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+function AppShellFrame({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [showFirstRunNotice, setShowFirstRunNotice] = useState(true);
+  const isPayment = pathname === "/sell/payment";
+  const isProductForm =
+    pathname === "/products/new" ||
+    /^\/products\/[^/]+\/edit$/.test(pathname);
+  const hideNavigation = isPayment || isProductForm;
+  const showDashboardNotice = pathname === "/dashboard";
+  const backHref = isPayment ? "/sell" : null;
 
   return (
-    <div className="min-h-svh bg-[var(--cream)] md:grid md:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-svh md:flex-col md:gap-[38px] md:border-r md:border-[var(--line)] md:bg-white md:px-[18px] md:py-[26px]">
-        <Brand />
-        <Navigation />
-      </aside>
+    <div
+      className={`min-h-svh bg-[var(--cream)] md:grid ${
+        hideNavigation ? "md:grid-cols-1" : "md:grid-cols-[248px_minmax(0,1fr)]"
+      }`}
+    >
+      {!hideNavigation && (
+        <aside className="hidden md:sticky md:top-0 md:flex md:h-svh md:flex-col md:gap-[38px] md:border-r md:border-[var(--line)] md:bg-white md:px-[18px] md:py-[26px]">
+          <Brand />
+          <Navigation />
+        </aside>
+      )}
 
-      <div className="min-h-svh min-w-0 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">
+      <div
+        className={`min-h-svh min-w-0 ${
+          hideNavigation
+            ? ""
+            : "pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0"
+        }`}
+      >
         <header className="flex min-h-[68px] items-center justify-between gap-4 border-b border-[var(--line)] bg-white px-5 py-[10px] md:min-h-[72px] md:justify-end md:px-8 md:py-3">
-          <div className="md:hidden">
-            <Brand />
-          </div>
+          {backHref ? (
+            <Link
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-[var(--olive)] hover:bg-[#f4f6f0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--olive)] md:mr-auto"
+              href={backHref}
+            >
+              <span aria-hidden="true">←</span>
+              Back
+            </Link>
+          ) : (
+            <div className="md:hidden">
+              <Brand />
+            </div>
+          )}
           <span className="inline-flex min-h-8 items-center gap-[7px] whitespace-nowrap rounded-full border border-[#e3e9de] bg-[#f7f8f5] px-[11px] text-[11px] font-semibold text-[#596752]">
             <span
               className="size-[7px] shrink-0 rounded-full bg-[var(--olive)]"
@@ -171,7 +216,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="mx-auto w-full max-w-[1120px] px-5 py-5 max-[360px]:px-[14px] md:px-8 md:py-7">
-          {showFirstRunNotice && (
+          {showDashboardNotice && showFirstRunNotice && (
             <div
               className="mb-3 flex min-h-[50px] items-center gap-[11px] rounded-[11px] border border-[#dce6d5] bg-[#edf2e8] px-3 py-[9px] text-[#465642]"
               role="status"
@@ -208,21 +253,44 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           )}
 
-          <div className="flex min-h-[42px] items-center gap-[9px] rounded-[10px] border border-[var(--line)] bg-white px-3 py-2 text-[11px] leading-[1.5] text-[var(--muted)]">
-            <span
-              className="size-[7px] shrink-0 rounded-full bg-[var(--olive)]"
-              aria-hidden="true"
-            />
-            Demo data. Resets on refresh. Nothing is saved.
-          </div>
+          {showDashboardNotice && (
+            <div className="mb-4 flex min-h-[42px] items-center gap-[9px] rounded-[10px] border border-[var(--line)] bg-white px-3 py-2 text-[11px] leading-[1.5] text-[var(--muted)]">
+              <span
+                className="size-[7px] shrink-0 rounded-full bg-[var(--olive)]"
+                aria-hidden="true"
+              />
+              Demo data. Resets on refresh. Nothing is saved.
+            </div>
+          )}
 
           {children}
         </main>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-[5] border-t border-[var(--line)] bg-white/[0.96] px-[5px] pt-[5px] pb-[calc(5px+env(safe-area-inset-bottom))] backdrop-blur-[12px] md:hidden">
-        <Navigation />
-      </div>
+      {!hideNavigation && (
+        <div className="fixed inset-x-0 bottom-0 z-[5] border-t border-[var(--line)] bg-white/[0.96] px-[5px] pt-[5px] pb-[calc(5px+env(safe-area-inset-bottom))] backdrop-blur-[12px] md:hidden">
+          <Navigation />
+        </div>
+      )}
     </div>
+  );
+}
+
+export function AppShell({
+  initialState,
+  businessDateKey,
+  children,
+}: {
+  initialState: ApplicationState;
+  businessDateKey: string;
+  children: ReactNode;
+}) {
+  return (
+    <StoreProvider
+      initialState={initialState}
+      businessDateKey={businessDateKey}
+    >
+      <AppShellFrame>{children}</AppShellFrame>
+    </StoreProvider>
   );
 }
