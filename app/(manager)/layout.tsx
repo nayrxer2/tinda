@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { connection } from "next/server";
-import { AppShell } from "../components/app-shell";
+import { AppShell } from "@/features/store-manager/components/app-shell";
 import { createDemoData } from "@/features/store-manager/data/demo-data";
 import { businessDateKey } from "@/features/store-manager/domain/business-time";
 
