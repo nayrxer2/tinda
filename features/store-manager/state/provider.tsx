@@ -55,7 +55,3 @@ export function useStore(): StoreContextValue {
   }
   return value;
 }
-
-export function createEntityId(prefix: string): string {
-  return `${prefix}-${globalThis.crypto.randomUUID()}`;
-}

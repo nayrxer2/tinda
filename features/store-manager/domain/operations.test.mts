@@ -4,6 +4,7 @@ import { getDashboardMetrics } from "./dashboard.ts";
 import { businessDateKey } from "./business-time.ts";
 import { getDomainErrorMessage } from "./messages.ts";
 import { formatCentavos, parsePesoInputToCentavos } from "./money.ts";
+import { parsePositiveWholeNumber, parseWholeNumber } from "./input.ts";
 import { transition } from "./operations.ts";
 import type { ApplicationState, Product } from "./types.ts";
 
@@ -46,6 +47,15 @@ test("parses peso text into exact centavos and formats pesos", () => {
     }),
     "Cash is ₱1.25 short.",
   );
+});
+
+test("parses only safe whole-number input", () => {
+  assert.equal(parseWholeNumber("0"), 0);
+  assert.equal(parseWholeNumber(" 42 "), 42);
+  assert.equal(parseWholeNumber("-1"), null);
+  assert.equal(parseWholeNumber("1.5"), null);
+  assert.equal(parsePositiveWholeNumber("0"), null);
+  assert.equal(parsePositiveWholeNumber("3"), 3);
 });
 
 test("dashboard metrics use the Manila business date and exclude reversed sales", () => {
