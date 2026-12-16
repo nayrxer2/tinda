@@ -5,13 +5,7 @@ import type {
   StoreCommand,
 } from "../domain/types";
 
-export interface StoreRepository {
-  getSnapshot(): ApplicationState;
-  subscribe(listener: () => void): () => void;
-  execute(command: StoreCommand): OperationResult;
-}
-
-export class InMemoryStoreRepository implements StoreRepository {
+export class InMemoryStoreRepository {
   private snapshot: ApplicationState;
   private readonly listeners = new Set<() => void>();
 
