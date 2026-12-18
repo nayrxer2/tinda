@@ -34,7 +34,8 @@
 | Concern | Location | Evidence |
 |---|---|---|
 | Routes and layouts | `app/` | App Router route folders and layouts |
-| Shared UI | `app/components/` | App shell and confirmation dialog |
+| Shared UI | `components/ui/` | Business-agnostic confirmation dialog |
+| Store shell | `features/store-manager/components/app-shell.tsx` | Feature-owned navigation, provider composition, and demo disclosure |
 | Feature UI | `features/store-manager/components/` | Screens and status badge |
 | Domain logic | `features/store-manager/domain/` | Types, operations, dashboard, money, business-time, messages |
 | Domain tests | `features/store-manager/domain/operations.test.mts` | Node test runner |
@@ -72,7 +73,7 @@ The implementation plan itself states that the PRD is absent and identifies the 
 
 - No `localStorage`, `sessionStorage`, IndexedDB, cookie, or repository persistence implementation was found in application code.
 - State is held in `InMemoryStoreRepository` in React state; refresh recreates seed data.
-- The UI discloses: `Demo data. Resets on refresh. Nothing is saved.` It appears as a persistent Dashboard banner and header-level banner outside Dashboard; first-run notice also uses the exact text in `app/components/app-shell.tsx`.
+- The UI discloses: `Demo data. Resets on refresh. Nothing is saved.` It appears as a persistent Dashboard banner and header-level banner outside Dashboard; first-run notice also uses the exact text in `features/store-manager/components/app-shell.tsx`.
 - A text search found cookie references only in skill documents, not application code.
 
 ## Dependency approval
