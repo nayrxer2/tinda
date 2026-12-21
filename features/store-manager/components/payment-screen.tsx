@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ConfirmDialog } from "@/app/components/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { getDomainErrorMessage } from "../domain/messages";
 import { getCheckoutTotal, getCurrentCheckout } from "../domain/operations";
 import { formatCentavos, parsePesoInputToCentavos } from "../domain/money";
-import { useStore, createEntityId } from "../state/provider";
+import { createEntityId } from "../domain/ids";
+import { useStore } from "../state/provider";
 
 export function PaymentScreen() {
   const router = useRouter();

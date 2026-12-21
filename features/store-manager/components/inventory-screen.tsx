@@ -1,10 +1,12 @@
 "use client";
 
-import { ConfirmDialog } from "@/app/components/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import Link from "next/link";
 import { useState } from "react";
 import { getDomainErrorMessage } from "../domain/messages";
-import { createEntityId, useStore } from "../state/provider";
+import { createEntityId } from "../domain/ids";
+import { parsePositiveWholeNumber } from "../domain/input";
+import { useStore } from "../state/provider";
 import { ProductStatusBadge } from "./status-badge";
 
 type Direction = "ADD" | "REMOVE";
@@ -37,9 +39,7 @@ export function InventoryScreen({
   const selectedProduct = state.products.find(
     (product) => product.id === selectedId,
   );
-  const quantityNumber = /^\d+$/.test(quantity.trim())
-    ? Number(quantity)
-    : null;
+  const quantityNumber = parsePositiveWholeNumber(quantity);
   const stockAfter =
     selectedProduct && quantityNumber !== null && quantityNumber > 0
       ? selectedProduct.stock +

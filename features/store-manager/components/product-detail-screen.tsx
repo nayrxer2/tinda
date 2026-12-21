@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ConfirmDialog } from "@/app/components/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatCentavos } from "../domain/money";
 import { useStore } from "../state/provider";
 import { ProductStatusBadge } from "./status-badge";

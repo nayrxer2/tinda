@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ConfirmDialog } from "@/app/components/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { getDomainErrorMessage } from "../domain/messages";
 import {
   getCartLineTotal,
@@ -11,15 +11,10 @@ import {
   getCurrentCheckout,
 } from "../domain/operations";
 import { formatCentavos } from "../domain/money";
-import { useStore, createEntityId } from "../state/provider";
+import { createEntityId } from "../domain/ids";
+import { parsePositiveWholeNumber } from "../domain/input";
+import { useStore } from "../state/provider";
 import type { CartLine } from "../domain/types";
-
-function parseQuantity(value: string): number | null {
-  const trimmed = value.trim();
-  if (!/^\d+$/.test(trimmed)) return null;
-  const quantity = Number(trimmed);
-  return Number.isSafeInteger(quantity) && quantity > 0 ? quantity : null;
-}
 
 function getLineError(
   state: ReturnType<typeof useStore>["state"],
@@ -67,7 +62,7 @@ export function CheckoutScreen({
 
   checkout?.lines.forEach((line) => {
     const raw = quantityInputs[line.productId] ?? String(line.quantity);
-    const quantity = parseQuantity(raw);
+    const quantity = parsePositiveWholeNumber(raw);
     effectiveQuantities.set(line.productId, quantity);
     const error = getLineError(state, line, quantity);
     if (error) lineErrors.set(line.productId, error);
@@ -92,7 +87,7 @@ export function CheckoutScreen({
   function setLineQuantity(productId: string, value: string) {
     setQuantityInputs((current) => ({ ...current, [productId]: value }));
     setActionError("");
-    const quantity = parseQuantity(value);
+    const quantity = parsePositiveWholeNumber(value);
     if (quantity !== null) {
       const result = execute({
         type: "cart.set-quantity",
