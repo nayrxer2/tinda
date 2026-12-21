@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { ConfirmDialog } from "@/app/components/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { getDomainErrorMessage } from "../domain/messages";
 import { formatPesoInput, parsePesoInputToCentavos } from "../domain/money";
-import { useStore, createEntityId } from "../state/provider";
+import { createEntityId } from "../domain/ids";
+import { parseWholeNumber } from "../domain/input";
+import { useStore } from "../state/provider";
 import type { ProductInput } from "../domain/types";
 
 type FormValues = {
@@ -17,12 +19,6 @@ type FormValues = {
   lowStockThreshold: string;
   category: string;
 };
-
-function wholeNumber(value: string): number | null {
-  if (!/^\d+$/.test(value.trim())) return null;
-  const number = Number(value);
-  return Number.isSafeInteger(number) ? number : null;
-}
 
 export function ProductFormScreen({
   productId,
@@ -95,8 +91,8 @@ export function ProductFormScreen({
     if (saveLock.current) return;
     const nextErrors: Partial<Record<keyof FormValues, string>> = {};
     const priceCentavos = parsePesoInputToCentavos(values.price);
-    const stock = editing ? product?.stock ?? 0 : wholeNumber(values.stock);
-    const threshold = wholeNumber(values.lowStockThreshold);
+    const stock = editing ? product?.stock ?? 0 : parseWholeNumber(values.stock);
+    const threshold = parseWholeNumber(values.lowStockThreshold);
 
     if (!values.name.trim()) nextErrors.name = "Enter a product name.";
     if (priceCentavos === null) {
